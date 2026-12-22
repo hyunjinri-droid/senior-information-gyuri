@@ -1,62 +1,25 @@
-/* 카카오채널 클릭 GA 이벤트 */
-function trackKakaoChannel(page) {
-  if (typeof gtag === 'function') {
-    gtag('event', 'kakao_channel_add', { page: page || window.location.pathname });
-  }
-}
+/* 채널 링크는 사이트 푸터에만 표시합니다. */
+document.addEventListener('DOMContentLoaded', function () {
+  const footer = document.querySelector('.site-footer .container');
+  if (!footer || footer.querySelector('a[href*="pf.kakao.com"]')) return;
+  const line = document.createElement('p');
+  line.style.marginTop = '.5rem';
+  const link = document.createElement('a');
+  link.href = 'https://pf.kakao.com/_wnuwX/friend';
+  link.target = '_blank';
+  link.rel = 'noopener noreferrer';
+  link.textContent = '카카오 채널';
+  line.appendChild(link);
+  footer.appendChild(line);
+});
 
-/* 카카오채널 친구 추가 플로팅 버튼 */
-(function () {
-  const btn = document.createElement('a');
-  btn.href = 'https://pf.kakao.com/_wnuwX/friend';
-  btn.target = '_blank';
-  btn.rel = 'noopener noreferrer';
-  btn.setAttribute('aria-label', '카카오채널 추가');
-  btn.onclick = function () { trackKakaoChannel('floating'); };
-  btn.innerHTML = `
-    <svg width="26" height="26" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg" style="display:block;flex-shrink:0;">
-      <path fill-rule="evenodd" clip-rule="evenodd"
-        d="M14 3C8.477 3 4 6.91 4 11.75c0 3.01 1.74 5.66 4.38 7.27l-1.1 4.08a.4.4 0 0 0 .58.44l4.77-3.15c.45.05.91.08 1.37.08 5.523 0 10-3.91 10-8.75S19.523 3 14 3Z"
-        fill="#3A1D1D"/>
-    </svg>
-    <span style="font-size:12px;font-weight:700;white-space:nowrap;margin-top:3px;">채널 추가</span>
-  `;
-  Object.assign(btn.style, {
-    position: 'fixed',
-    bottom: '24px',
-    right: '20px',
-    zIndex: '9999',
-    background: '#FEE500',
-    color: '#3A1D1D',
-    borderRadius: '50px',
-    padding: '10px 14px',
-    display: 'flex',
-    flexDirection: 'column',
-    alignItems: 'center',
-    justifyContent: 'center',
-    textDecoration: 'none',
-    boxShadow: '0 4px 16px rgba(0,0,0,0.18)',
-    transition: 'transform 0.15s, box-shadow 0.15s',
-    minWidth: '68px',
-    textAlign: 'center',
-  });
-  btn.addEventListener('mouseenter', function () {
-    btn.style.transform = 'translateY(-3px)';
-    btn.style.boxShadow = '0 8px 24px rgba(0,0,0,0.22)';
-  });
-  btn.addEventListener('mouseleave', function () {
-    btn.style.transform = '';
-    btn.style.boxShadow = '0 4px 16px rgba(0,0,0,0.18)';
-  });
-  btn.addEventListener('click', function () {
-    if (typeof gtag === 'function') {
-      gtag('event', 'kakao_channel_click', { event_category: 'engagement' });
-    }
-  });
-  document.addEventListener('DOMContentLoaded', function () {
-    document.body.appendChild(btn);
-  });
-})();
+/* 오픈채팅 배너 클릭 측정 — 링크 주소는 변경하지 않습니다. */
+document.addEventListener('click', function (event) {
+  const link = event.target.closest('a[data-openchat-cta]');
+  if (link && typeof gtag === 'function') {
+    gtag('event', 'openchat_banner_click', { page_path: window.location.pathname });
+  }
+});
 
 /* outbound_click 이벤트 — 외부 도메인 링크 전체 */
 document.addEventListener('click', function (e) {
